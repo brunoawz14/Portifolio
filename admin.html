@@ -135,12 +135,12 @@
       <div class="form-group">
         <label>Categoria</label>
         <select id="tech-category">
-          <option value="Front-End">Front-End</option>
-          <option value="Back-End">Back-End</option>
+          <option value="Backend">Backend</option>
+          <option value="Banco de dados">Banco de dados</option>
+          <option value="Ferramentas">Ferramentas</option>
+          <option value="Web">Web</option>
           <option value="Mobile">Mobile</option>
-          <option value="Database">Database</option>
-          <option value="DevOps">DevOps</option>
-          <option value="Other">Outra</option>
+          <option value="Outra">Outra</option>
         </select>
       </div>
       <div class="form-row">
@@ -156,9 +156,10 @@
       <div class="form-group">
         <label>Nível de Proficiência</label>
         <div class="level-slider">
-          <input type="range" id="tech-level" min="5" max="100" value="50">
-          <span class="level-value" id="tech-level-display">50%</span>
+          <input type="range" id="tech-level" min="0" max="100" value="0" disabled>
+          <span class="level-value" id="tech-level-display">Pendente</span>
         </div>
+        <label><input type="checkbox" id="tech-level-known"> Informar nível</label>
       </div>
       <div class="modal-actions">
         <button class="btn btn-outline btn-sm" id="tech-cancel">Cancelar</button>
@@ -177,6 +178,10 @@
       <div class="form-group">
         <label>Título do Curso</label>
         <input type="text" id="cert-title" placeholder="Ex: Spring Boot 3: Desenvolva uma API Rest">
+      </div>
+      <div class="form-group">
+        <label for="cert-title-en">Título em inglês</label>
+        <input type="text" id="cert-title-en">
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -214,11 +219,19 @@
       <input type="hidden" id="project-edit-index" value="-1">
       <div class="form-group">
         <label>Nome do Projeto</label>
-        <input type="text" id="project-title" placeholder="Ex: E-Commerce Origin">
+        <input type="text" id="project-title" placeholder="Ex: Origin E-commerce">
       </div>
       <div class="form-group">
         <label>Descrição</label>
         <textarea id="project-description" placeholder="Descreva brevemente o projeto..."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="project-title-en">Nome em inglês</label>
+        <input type="text" id="project-title-en">
+      </div>
+      <div class="form-group">
+        <label for="project-description-en">Descrição em inglês</label>
+        <textarea id="project-description-en"></textarea>
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -226,9 +239,13 @@
           <input type="text" id="project-icon" placeholder="Ex: fas fa-shopping-cart">
         </div>
         <div class="form-group">
-          <label>Link GitHub</label>
+          <label for="project-github">Link do repositório</label>
           <input type="url" id="project-github" placeholder="https://github.com/...">
         </div>
+      </div>
+      <div class="form-group">
+        <label for="project-website">Link do site publicado (opcional)</label>
+        <input type="url" id="project-website">
       </div>
       <div class="form-group">
         <label>Tags (pressione Enter para adicionar)</label>

@@ -89,14 +89,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const typingElement = document.getElementById('typing-text');
     if (!typingElement) return;
 
-    const phrases = window._typingPhrases || [
-        'Desenvolvedor Back-End',
-        'Java & Spring Boot',
-        'Construindo APIs robustas',
-        'Aprendendo sempre mais',
-        'Back-End Developer',
-        'REST APIs & Microservices'
-    ];
+    const fallback = [typingElement.textContent, 'Java & Spring Boot'];
+    let phrases = window._typingPhrases || fallback;
 
     let phraseIndex = 0;
     let charIndex = 0;
@@ -104,6 +98,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let isPaused = false;
 
     function type() {
+        if (charIndex === 0 && window._typingPhrases && phrases !== window._typingPhrases) {
+            phrases = window._typingPhrases;
+            phraseIndex = 0;
+        }
         const currentPhrase = phrases[phraseIndex];
 
         if (isPaused) {

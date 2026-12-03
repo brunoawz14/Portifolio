@@ -118,10 +118,10 @@ function renderTechList() {
         <div class="item-card">
           <div class="item-info">
             <h4><i class="${esc(tech.icon)}" style="color:${esc(tech.color)};margin-right:8px;"></i> ${esc(tech.name)}</h4>
-            <p>${esc(cat.category)} — Nível: ${tech.level}%</p>
+            <p>${esc(cat.category)} — Nível: ${Number.isInteger(tech.level) ? tech.level + '%' : 'pendente'}</p>
           </div>
           <div class="item-meta">
-            <span class="item-badge">${tech.level}%</span>
+            <span class="item-badge">${Number.isInteger(tech.level) ? tech.level + '%' : 'Pendente'}</span>
             <button class="btn btn-outline btn-sm" onclick="editTech(${catIdx},${techIdx})"><i class="fas fa-pen"></i></button>
             <button class="btn btn-danger btn-sm" onclick="deleteTech(${catIdx},${techIdx})"><i class="fas fa-trash"></i></button>
           </div>
@@ -173,30 +173,46 @@ function renderProjectList() {
   else list.innerHTML = html;
 }
 
+const educationFields = [
+  ['title', 'Curso'], ['titleEn', 'Curso em inglês'], ['institution', 'Instituição'],
+  ['institutionEn', 'Instituição em inglês'], ['year', 'Status'], ['yearEn', 'Status em inglês'],
+  ['description', 'Descrição'], ['descriptionEn', 'Descrição em inglês']
+];
+
 function renderProfileForm() {
   const p = data.profile;
-  const v = (s) => esc(s).replace(/"/g, '&quot;');
+  const v = (s) => esc(s || '');
+  const profileFields = [['education', 'Formação'], ['specialization', 'Foco profissional'], ['work', 'Atuação'], ['status', 'Status']];
   document.getElementById('profile-form').innerHTML = `
     <div class="form-group"><label>Nome Completo</label><input type="text" id="p-name" value="${v(p.name)}"></div>
     <div class="form-row">
       <div class="form-group"><label>Nome Curto</label><input type="text" id="p-shortName" value="${v(p.shortName)}"></div>
       <div class="form-group"><label>Cargo</label><input type="text" id="p-role" value="${v(p.role)}"></div>
     </div>
+    <div class="form-group"><label for="p-roleEn">Cargo em inglês</label><input type="text" id="p-roleEn" value="${v(p.roleEn)}"></div>
     <div class="form-group"><label>Descrição</label><textarea id="p-description">${esc(p.description)}</textarea></div>
     <div class="form-group"><label>Texto "Sobre" (um parágrafo por linha)</label><textarea id="p-about" rows="5">${(p.about || []).map(a => esc(a)).join('\n')}</textarea></div>
+    <div class="form-group"><label for="p-descriptionEn">Descrição em inglês</label><textarea id="p-descriptionEn">${v(p.descriptionEn)}</textarea></div>
+    <div class="form-group"><label for="p-aboutEn">Sobre em inglês (um parágrafo por linha)</label><textarea id="p-aboutEn" rows="5">${(p.aboutEn || []).map(v).join('\n')}</textarea></div>
     <div class="form-row">
       <div class="form-group"><label>GitHub URL</label><input type="url" id="p-github" value="${v(p.social.github)}"></div>
       <div class="form-group"><label>LinkedIn URL</label><input type="url" id="p-linkedin" value="${v(p.social.linkedin)}"></div>
     </div>
     <div class="form-group"><label>Email</label><input type="email" id="p-email" value="${v(p.social.email)}"></div>
-    <div class="form-row">
-      <div class="form-group"><label>Idade</label><input type="text" id="p-age" value="${v(p.info.age)}"></div>
-      <div class="form-group"><label>Formação</label><input type="text" id="p-education" value="${v(p.info.education)}"></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Especialização</label><input type="text" id="p-specialization" value="${v(p.info.specialization)}"></div>
-      <div class="form-group"><label>Status</label><input type="text" id="p-status" value="${v(p.info.status)}"></div>
-    </div>
+    ${profileFields.map(([key, label]) => `
+      <div class="form-row">
+        <div class="form-group"><label for="p-${key}">${label}</label><input type="text" id="p-${key}" value="${v(p.info[key])}"></div>
+        <div class="form-group"><label for="p-${key}En">${label} em inglês</label><input type="text" id="p-${key}En" value="${v(p.info[key + 'En'])}"></div>
+      </div>`).join('')}
+    ${(data.education || []).map((course, i) => `
+      <div class="card" style="margin-bottom:12px;">
+        <h3>Formação acadêmica</h3>
+        ${educationFields.map(([key, label]) => `
+          <div class="form-group">
+            <label for="edu-${i}-${key}">${label}</label>
+            <input type="text" id="edu-${i}-${key}" value="${v(course[key])}">
+          </div>`).join('')}
+      </div>`).join('')}
     <button class="btn btn-primary btn-sm" id="save-profile-btn" style="width:auto;margin-top:8px;">
       <i class="fas fa-save"></i> Salvar Perfil
     </button>`;
@@ -209,11 +225,15 @@ function renderStatsForm() {
     html += `
       <div class="card" style="margin-bottom:12px;">
         <div class="form-row-3">
-          <div class="form-group"><label>Label</label><input type="text" id="s-label-${i}" value="${s.label}"></div>
+          <div class="form-group"><label>Label</label><input type="text" id="s-label-${i}" value="${esc(s.label)}"></div>
           <div class="form-group"><label>Valor</label><input type="number" id="s-target-${i}" value="${s.target}"></div>
-          <div class="form-group"><label>Sufixo</label><input type="text" id="s-suffix-${i}" value="${s.suffix || ''}"></div>
+          <div class="form-group"><label>Sufixo</label><input type="text" id="s-suffix-${i}" value="${esc(s.suffix || '')}"></div>
         </div>
-        <div class="form-group"><label>Detalhe</label><input type="text" id="s-detail-${i}" value="${s.detail}"></div>
+        <div class="form-group"><label>Detalhe</label><input type="text" id="s-detail-${i}" value="${esc(s.detail)}"></div>
+        <div class="form-row">
+          <div class="form-group"><label for="s-labelEn-${i}">Rótulo em inglês</label><input type="text" id="s-labelEn-${i}" value="${esc(s.labelEn || '')}"></div>
+          <div class="form-group"><label for="s-detailEn-${i}">Detalhe em inglês</label><input type="text" id="s-detailEn-${i}" value="${esc(s.detailEn || '')}"></div>
+        </div>
       </div>`;
   });
   html += `<button class="btn btn-primary btn-sm" id="save-stats-btn" style="width:auto;margin-top:8px;">
@@ -230,13 +250,21 @@ function saveProfile() {
   data.profile.role = document.getElementById('p-role').value;
   data.profile.description = document.getElementById('p-description').value;
   data.profile.about = document.getElementById('p-about').value.split('\n').filter(l => l.trim());
+  data.profile.roleEn = document.getElementById('p-roleEn').value;
+  data.profile.descriptionEn = document.getElementById('p-descriptionEn').value;
+  data.profile.aboutEn = document.getElementById('p-aboutEn').value.split('\n').filter(l => l.trim());
   data.profile.social.github = document.getElementById('p-github').value;
   data.profile.social.linkedin = document.getElementById('p-linkedin').value;
   data.profile.social.email = document.getElementById('p-email').value;
-  data.profile.info.age = document.getElementById('p-age').value;
-  data.profile.info.education = document.getElementById('p-education').value;
-  data.profile.info.specialization = document.getElementById('p-specialization').value;
-  data.profile.info.status = document.getElementById('p-status').value;
+  for (const key of ['education', 'specialization', 'work', 'status']) {
+    data.profile.info[key] = document.getElementById(`p-${key}`).value;
+    data.profile.info[key + 'En'] = document.getElementById(`p-${key}En`).value;
+  }
+  (data.education || []).forEach((course, i) => {
+    educationFields.forEach(([key]) => {
+      course[key] = document.getElementById(`edu-${i}-${key}`).value;
+    });
+  });
   saveToStorage();
   showToast('Perfil salvo com sucesso!');
 }
@@ -248,54 +276,46 @@ function saveStats() {
     s.target = parseInt(document.getElementById(`s-target-${i}`).value) || 0;
     s.suffix = document.getElementById(`s-suffix-${i}`).value;
     s.detail = document.getElementById(`s-detail-${i}`).value;
+    s.labelEn = document.getElementById(`s-labelEn-${i}`).value;
+    s.detailEn = document.getElementById(`s-detailEn-${i}`).value;
   });
   saveToStorage();
   showToast('Stats salvas com sucesso!');
 }
 
 // ==================== TECH CRUD ====================
-function openTechModal(editIndex = -1, catIdx = -1, techIdx = -1) {
-  document.getElementById('tech-edit-index').value = editIndex;
-  if (editIndex >= 0) {
-    document.getElementById('tech-modal-title').textContent = 'Editar Tecnologia';
-    const tech = data.technologies[catIdx].items[techIdx];
-    document.getElementById('tech-name').value = tech.name;
-    document.getElementById('tech-icon').value = tech.icon;
-    document.getElementById('tech-color').value = tech.color;
-    document.getElementById('tech-level').value = tech.level;
-    document.getElementById('tech-level-display').textContent = tech.level + '%';
-    // Set category select
-    const catSelect = document.getElementById('tech-category');
-    for (let opt of catSelect.options) {
-      if (opt.value === data.technologies[catIdx].category) { opt.selected = true; break; }
-    }
-  } else {
-    document.getElementById('tech-modal-title').textContent = 'Nova Tecnologia';
-    document.getElementById('tech-name').value = '';
-    document.getElementById('tech-icon').value = '';
-    document.getElementById('tech-color').value = '#00ff41';
-    document.getElementById('tech-level').value = 50;
-    document.getElementById('tech-level-display').textContent = '50%';
-    document.getElementById('tech-category').selectedIndex = 0;
+function openTechModal(catIdx = -1, techIdx = -1) {
+  const category = data.technologies[catIdx];
+  const tech = category?.items[techIdx];
+  document.getElementById('tech-edit-index').value = tech ? `${catIdx}:${techIdx}` : '-1';
+  document.getElementById('tech-modal-title').textContent = tech ? 'Editar Tecnologia' : 'Nova Tecnologia';
+  document.getElementById('tech-name').value = tech?.name || '';
+  document.getElementById('tech-icon').value = tech?.icon || '';
+  document.getElementById('tech-color').value = tech?.color || '#00ff41';
+  document.getElementById('tech-level').value = tech?.level ?? 0;
+  document.getElementById('tech-level-known').checked = Number.isInteger(tech?.level);
+  updateTechLevel();
+
+  const select = document.getElementById('tech-category');
+  select.querySelectorAll('[data-existing]').forEach(option => option.remove());
+  if (category && !Array.from(select.options).some(option => option.value === category.category)) {
+    const option = new Option(category.category, category.category);
+    option.dataset.existing = '';
+    select.add(option);
   }
+  select.value = category?.category || 'Backend';
   document.getElementById('tech-modal').classList.add('active');
   document.getElementById('tech-name').focus();
 }
 
 function editTech(catIdx, techIdx) {
-  const tech = data.technologies[catIdx].items[techIdx];
-  document.getElementById('tech-modal-title').textContent = 'Editar Tecnologia';
-  document.getElementById('tech-edit-index').value = `${catIdx}:${techIdx}`;
-  document.getElementById('tech-name').value = tech.name;
-  document.getElementById('tech-icon').value = tech.icon;
-  document.getElementById('tech-color').value = tech.color;
-  document.getElementById('tech-level').value = tech.level;
-  document.getElementById('tech-level-display').textContent = tech.level + '%';
-  const catSelect = document.getElementById('tech-category');
-  for (let opt of catSelect.options) {
-    if (opt.value === data.technologies[catIdx].category) { opt.selected = true; break; }
-  }
-  document.getElementById('tech-modal').classList.add('active');
+  openTechModal(catIdx, techIdx);
+}
+
+function updateTechLevel() {
+  const slider = document.getElementById('tech-level');
+  slider.disabled = !document.getElementById('tech-level-known').checked;
+  document.getElementById('tech-level-display').textContent = slider.disabled ? 'Pendente' : slider.value + '%';
 }
 
 function deleteTech(catIdx, techIdx) {
@@ -318,45 +338,33 @@ function saveTech() {
   const category = document.getElementById('tech-category').value;
   let icon = document.getElementById('tech-icon').value.trim();
   const color = document.getElementById('tech-color').value;
-  const level = parseInt(document.getElementById('tech-level').value);
+  const level = document.getElementById('tech-level-known').checked ? Number(document.getElementById('tech-level').value) : null;
 
   if (!icon) icon = autoDetectIcon(name);
   const colorClass = generateColorClass(name);
 
   const techObj = { name, icon, level, colorClass, color };
 
-  if (editVal.includes(':')) {
-    // Editing existing
-    const [catIdx, techIdx] = editVal.split(':').map(Number);
-    const oldCat = data.technologies[catIdx];
+  let target = data.technologies.find(c => c.category === category);
+  if (!target) {
+    const icons = { Backend: 'fas fa-server', 'Banco de dados': 'fas fa-database', Ferramentas: 'fas fa-cogs', Web: 'fas fa-palette', Mobile: 'fas fa-mobile-alt' };
+    target = { category, icon: icons[category] || 'fas fa-code', items: [] };
+    data.technologies.push(target);
+  }
 
-    // Check if category changed
-    const newCatIdx = data.technologies.findIndex(c => c.category === category);
-    if (newCatIdx >= 0 && newCatIdx !== catIdx) {
-      // Move to different category
-      oldCat.items.splice(techIdx, 1);
-      if (oldCat.items.length === 0) data.technologies.splice(catIdx, 1);
-      // Adjust newCatIdx if old was before new
-      const adjustedIdx = newCatIdx > catIdx ? newCatIdx - 1 : newCatIdx;
-      data.technologies[adjustedIdx].items.push(techObj);
-    } else if (newCatIdx >= 0) {
-      // Same category, just update
-      data.technologies[newCatIdx].items[techIdx] = techObj;
+  if (editVal.includes(':')) {
+    const [catIdx, techIdx] = editVal.split(':').map(Number);
+    const previous = data.technologies[catIdx];
+    const updated = { ...previous.items[techIdx], ...techObj };
+    if (previous === target) {
+      target.items[techIdx] = updated;
     } else {
-      // New category doesn't exist yet
-      data.technologies[catIdx].items.splice(techIdx, 1);
-      if (data.technologies[catIdx].items.length === 0) data.technologies.splice(catIdx, 1);
-      data.technologies.push({ category, icon: 'fas fa-code', items: [techObj] });
+      previous.items.splice(techIdx, 1);
+      target.items.push(updated);
+      if (!previous.items.length) data.technologies.splice(catIdx, 1);
     }
   } else {
-    // Adding new
-    const catIdx = data.technologies.findIndex(c => c.category === category);
-    if (catIdx >= 0) {
-      data.technologies[catIdx].items.push(techObj);
-    } else {
-      const catIcons = { 'Front-End': 'fas fa-palette', 'Back-End': 'fas fa-server', 'Mobile': 'fas fa-mobile-alt', 'Database': 'fas fa-database', 'DevOps': 'fas fa-cogs', 'Other': 'fas fa-code' };
-      data.technologies.push({ category, icon: catIcons[category] || 'fas fa-code', items: [techObj] });
-    }
+    target.items.push(techObj);
   }
 
   saveToStorage();
@@ -373,6 +381,7 @@ function openCertModal(editIndex = -1) {
     document.getElementById('cert-modal-title').textContent = 'Editar Certificado';
     const cert = data.certifications[editIndex];
     document.getElementById('cert-title').value = cert.title;
+    document.getElementById('cert-title-en').value = cert.titleEn || '';
     document.getElementById('cert-institution').value = cert.institution;
     document.getElementById('cert-year').value = cert.year;
     document.getElementById('cert-hours').value = cert.hours;
@@ -380,6 +389,7 @@ function openCertModal(editIndex = -1) {
   } else {
     document.getElementById('cert-modal-title').textContent = 'Novo Certificado';
     document.getElementById('cert-title').value = '';
+    document.getElementById('cert-title-en').value = '';
     document.getElementById('cert-institution').value = '';
     document.getElementById('cert-year').value = new Date().getFullYear().toString();
     document.getElementById('cert-hours').value = '';
@@ -394,6 +404,7 @@ function editCert(i) {
   document.getElementById('cert-edit-index').value = i;
   document.getElementById('cert-modal-title').textContent = 'Editar Certificado';
   document.getElementById('cert-title').value = cert.title;
+  document.getElementById('cert-title-en').value = cert.titleEn || '';
   document.getElementById('cert-institution').value = cert.institution;
   document.getElementById('cert-year').value = cert.year;
   document.getElementById('cert-hours').value = cert.hours;
@@ -416,7 +427,9 @@ function saveCert() {
   if (!title) { alert('Título é obrigatório.'); return; }
 
   const certObj = {
+    ...data.certifications[editIdx],
     title,
+    titleEn: document.getElementById('cert-title-en').value.trim(),
     institution: document.getElementById('cert-institution').value.trim(),
     year: document.getElementById('cert-year').value.trim(),
     hours: document.getElementById('cert-hours').value.trim(),
@@ -448,7 +461,10 @@ function openProjectModal(editIndex = -1) {
     document.getElementById('project-title').value = proj.title;
     document.getElementById('project-description').value = proj.description;
     document.getElementById('project-icon').value = proj.icon;
-    document.getElementById('project-github').value = proj.github;
+    document.getElementById('project-github').value = proj.github || '';
+    document.getElementById('project-website').value = proj.website || '';
+    document.getElementById('project-title-en').value = proj.titleEn || '';
+    document.getElementById('project-description-en').value = proj.descriptionEn || '';
     projectTags = [...proj.tags];
   } else {
     document.getElementById('project-modal-title').textContent = 'Novo Projeto';
@@ -456,6 +472,9 @@ function openProjectModal(editIndex = -1) {
     document.getElementById('project-description').value = '';
     document.getElementById('project-icon').value = '';
     document.getElementById('project-github').value = '';
+    document.getElementById('project-website').value = '';
+    document.getElementById('project-title-en').value = '';
+    document.getElementById('project-description-en').value = '';
   }
   renderProjectTags();
   document.getElementById('project-modal').classList.add('active');
@@ -463,16 +482,7 @@ function openProjectModal(editIndex = -1) {
 }
 
 function editProject(i) {
-  const proj = data.projects[i];
-  document.getElementById('project-edit-index').value = i;
-  document.getElementById('project-modal-title').textContent = 'Editar Projeto';
-  document.getElementById('project-title').value = proj.title;
-  document.getElementById('project-description').value = proj.description;
-  document.getElementById('project-icon').value = proj.icon;
-  document.getElementById('project-github').value = proj.github;
-  projectTags = [...proj.tags];
-  renderProjectTags();
-  document.getElementById('project-modal').classList.add('active');
+  openProjectModal(i);
 }
 
 function deleteProject(i) {
@@ -487,7 +497,7 @@ function deleteProject(i) {
 function renderProjectTags() {
   const container = document.getElementById('project-tags');
   container.innerHTML = projectTags.map((tag, i) =>
-    `<span class="tag">${tag} <span class="remove-tag" onclick="removeProjectTag(${i})">&times;</span></span>`
+    `<span class="tag">${esc(tag)} <span class="remove-tag" onclick="removeProjectTag(${i})">&times;</span></span>`
   ).join('');
 }
 
@@ -515,11 +525,22 @@ function saveProject() {
   let icon = document.getElementById('project-icon').value.trim();
   if (!icon) icon = autoDetectIcon(title);
 
+  const github = document.getElementById('project-github').value.trim();
+  const website = document.getElementById('project-website').value.trim();
+  if ([github, website].some(url => url && !Security.isValidUrl(url))) {
+    alert('Informe um endereço completo com http:// ou https://.');
+    return;
+  }
+
   const projObj = {
+    ...data.projects[editIdx],
     title,
+    titleEn: document.getElementById('project-title-en').value.trim(),
+    descriptionEn: document.getElementById('project-description-en').value.trim(),
     description: document.getElementById('project-description').value.trim(),
     icon,
-    github: document.getElementById('project-github').value.trim(),
+    github,
+    website,
     tags: [...projectTags]
   };
 
@@ -538,6 +559,7 @@ function saveProject() {
 
 // ==================== STORAGE ====================
 function saveToStorage() {
+  delete data.profile.info.age;
   localStorage.setItem('portfolio-admin-data', JSON.stringify(data));
 }
 
@@ -693,9 +715,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('add-tech-btn').onclick = () => openTechModal();
   document.getElementById('tech-save').onclick = saveTech;
   document.getElementById('tech-cancel').onclick = () => document.getElementById('tech-modal').classList.remove('active');
-  document.getElementById('tech-level').oninput = function () {
-    document.getElementById('tech-level-display').textContent = this.value + '%';
-  };
+  document.getElementById('tech-level').oninput = updateTechLevel;
+  document.getElementById('tech-level-known').onchange = updateTechLevel;
 
   // Auto-detect icon/color on name change
   document.getElementById('tech-name').addEventListener('input', function () {
@@ -767,6 +788,7 @@ function showAdminPanel() {
   const stored = loadFromStorage();
   if (stored) {
     data = stored;
+    delete data.profile.info.age;
     renderAll();
   } else {
     // Try to fetch data.json from the site root
@@ -780,7 +802,7 @@ function showAdminPanel() {
       .catch(() => {
         // Create empty structure
         data = {
-          profile: { name: '', shortName: '', role: '', roleEn: '', description: '', about: [], info: { age: '', education: '', specialization: '', status: '' }, social: { github: '', linkedin: '', email: '' } },
+          profile: { name: '', shortName: '', role: '', roleEn: '', description: '', about: [], info: { education: '', specialization: '', work: '', status: '' }, social: { github: '', linkedin: '', email: '' } },
           stats: [], technologies: [], projects: [], certifications: [], education: [], typingPhrases: []
         };
         renderAll();

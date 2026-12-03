@@ -856,8 +856,8 @@ body {
 }
 
 .tech-cards {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
     gap: 12px;
 }
 
@@ -892,6 +892,7 @@ body {
 
 .tech-info {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -901,6 +902,7 @@ body {
     font-size: 14px;
     font-weight: 600;
     color: var(--text-primary);
+    overflow-wrap: anywhere;
 }
 
 .tech-bar {
@@ -1072,6 +1074,11 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+}
+
+.project-visit {
+    margin-top: 16px;
+    width: 100%;
 }
 
 .tech-tag {

@@ -47,7 +47,6 @@ const Security = {
         data.profile.about = data.profile.about.map(p => s(p, 500));
       }
       if (data.profile.info) {
-        data.profile.info.age = s(data.profile.info.age, 20);
         data.profile.info.education = s(data.profile.info.education, 100);
         data.profile.info.specialization = s(data.profile.info.specialization, 100);
         data.profile.info.status = s(data.profile.info.status, 100);
