@@ -15,6 +15,11 @@ const Security = {
       }
       groups.get(category).items.push(...group.items);
     }
+    const mobile = groups.get('Mobile');
+    if (mobile) {
+      groups.delete('Mobile');
+      groups.set('Mobile', mobile);
+    }
     return [...groups.values()];
   },
 
