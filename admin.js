@@ -298,10 +298,13 @@ function openTechModal(catIdx = -1, techIdx = -1) {
 
   const select = document.getElementById('tech-category');
   select.querySelectorAll('[data-existing]').forEach(option => option.remove());
-  if (category && !Array.from(select.options).some(option => option.value === category.category)) {
-    const option = new Option(category.category, category.category);
+  const options = new Set(Array.from(select.options, option => option.value));
+  for (const { category: name } of data.technologies) {
+    if (options.has(name)) continue;
+    const option = new Option(name, name);
     option.dataset.existing = '';
     select.add(option);
+    options.add(name);
   }
   select.value = category?.category || 'Backend';
   document.getElementById('tech-modal').classList.add('active');
