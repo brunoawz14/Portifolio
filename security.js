@@ -1,6 +1,23 @@
 // ==================== SECURITY UTILITIES ====================
 
 const Security = {
+  normalizeTechnologyCategories(categories) {
+    const aliases = new Map([
+      ['web', 'Front-End'], ['front-end', 'Front-End'],
+      ['back-end', 'Backend'], ['backend', 'Backend']
+    ]);
+    const groups = new Map();
+    for (const group of categories) {
+      const category = aliases.get(group.category.trim().toLowerCase()) || group.category;
+      if (!groups.has(category)) {
+        const categoryEn = aliases.get(category.toLowerCase()) || group.categoryEn;
+        groups.set(category, { ...group, category, categoryEn, items: [] });
+      }
+      groups.get(category).items.push(...group.items);
+    }
+    return [...groups.values()];
+  },
+
   // Escapa HTML para prevenir XSS
   escapeHtml(str) {
     if (typeof str !== 'string') return '';

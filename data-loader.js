@@ -115,7 +115,7 @@
     const grid = document.querySelector('.technologies-grid');
     if (!grid || !data.technologies) return;
 
-    grid.innerHTML = data.technologies.map(cat => `
+    grid.innerHTML = Security.normalizeTechnologyCategories(data.technologies).map(cat => `
       <div class="tech-category">
         <h3 class="category-title"><i class="${esc(cat.icon)}"></i> ${esc(localized(cat, 'category', categoryNameEn(cat.category)))}</h3>
         <div class="tech-cards">
@@ -145,7 +145,7 @@
   function categoryNameEn(category) {
     const names = {
       'Banco de dados': 'Databases', Ferramentas: 'Tools', Outra: 'Other',
-      'Front-End': 'Web', 'Back-End': 'Backend', Database: 'Databases', DevOps: 'Tools'
+      Database: 'Databases', DevOps: 'Tools'
     };
     return names[category] || category;
   }

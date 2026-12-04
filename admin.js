@@ -350,7 +350,7 @@ function saveTech() {
 
   let target = data.technologies.find(c => c.category === category);
   if (!target) {
-    const icons = { Backend: 'fas fa-server', 'Banco de dados': 'fas fa-database', Ferramentas: 'fas fa-cogs', Web: 'fas fa-palette', Mobile: 'fas fa-mobile-alt' };
+    const icons = { Backend: 'fas fa-server', 'Banco de dados': 'fas fa-database', Ferramentas: 'fas fa-cogs', 'Front-End': 'fas fa-palette', Mobile: 'fas fa-mobile-alt' };
     target = { category, icon: icons[category] || 'fas fa-code', items: [] };
     data.technologies.push(target);
   }
@@ -814,6 +814,7 @@ function showAdminPanel() {
 }
 
 function renderAll() {
+  data.technologies = Security.normalizeTechnologyCategories(data.technologies);
   renderTechList();
   renderCertList();
   renderProjectList();
